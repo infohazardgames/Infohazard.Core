@@ -63,6 +63,45 @@ namespace Infohazard.Core.Tests.PlayMode {
         }
 
         [Test]
+        public void TryGetInstance_FindsSceneInstanceAndInitializesOnce() {
+            TestSingleton singleton = CreateSingleton("Singleton");
+
+            Assert.That(TestSingleton.TryGetInstance(out TestSingleton found), Is.True);
+            Assert.That(found, Is.SameAs(singleton));
+            Assert.That(TestSingleton.Instance, Is.SameAs(singleton));
+            Assert.That(singleton.InitializeCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void TryGetInstance_NoInstance_ReturnsFalseWithoutLogging() {
+            Assert.That(TestSingleton.TryGetInstance(out TestSingleton found), Is.False);
+            Assert.That(found, Is.Null);
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        [Test]
+        public void TryGetInstance_AfterDestroy_ReturnsFalse() {
+            TestSingleton singleton = CreateSingleton("Singleton");
+            Assert.That(TestSingleton.Instance, Is.SameAs(singleton));
+
+            Object.DestroyImmediate(singleton.gameObject);
+
+            Assert.That(TestSingleton.TryGetInstance(out TestSingleton found), Is.False);
+            Assert.That(ReferenceEquals(found, null), Is.True, "Unlike Instance, a destroyed instance isn't returned.");
+        }
+
+        [Test]
+        public void TryGetInstance_AfterDestroy_FindsReplacement() {
+            TestSingleton first = CreateSingleton("First");
+            Assert.That(TestSingleton.Instance, Is.SameAs(first));
+            Object.DestroyImmediate(first.gameObject);
+            TestSingleton second = CreateSingleton("Second");
+
+            Assert.That(TestSingleton.TryGetInstance(out TestSingleton found), Is.True);
+            Assert.That(found, Is.SameAs(second));
+        }
+
+        [Test]
         public void ResetStaticState_ForgetsCachedInstance() {
             TestSingleton first = CreateSingleton("First");
             Assert.That(TestSingleton.Instance, Is.SameAs(first));

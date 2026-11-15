@@ -45,24 +45,42 @@ namespace Infohazard.Core {
         /// </remarks>
         public static T Instance {
             get {
-                if (_instance == null) {
-                    T newInstance = FindObjectOfType<T>();
-                    if (newInstance == null) {
-                        // Return destroyed instance, which can be used to unsubscribe from events.
-                        if (!ReferenceEquals(_instance, null)) {
-                            return _instance;
-                        }
-                        
-                        Debug.LogError($"{typeof(T)} instance not found!");
-                        return null;
-                    }
+                if (TryFindInstance()) return _instance;
 
-                    _instance = newInstance;
-                    _instance.Initialize();
+                // Return destroyed instance, which can be used to unsubscribe from events.
+                if (!ReferenceEquals(_instance, null)) {
+                    return _instance;
                 }
 
-                return _instance;
+                Debug.LogError($"{typeof(T)} instance not found!");
+                return null;
             }
+        }
+
+        /// <summary>
+        /// Get the singleton instance if one exists, without logging an error if it doesn't.
+        /// </summary>
+        /// <remarks>
+        /// Use this for optional singletons. It searches and caches the same way as <see cref="Instance"/>,
+        /// but returns false (and null) when there is no live instance, instead of logging an error or returning a
+        /// destroyed instance.
+        /// </remarks>
+        /// <param name="instance">The live instance, or null.</param>
+        /// <returns>Whether a live instance exists.</returns>
+        public static bool TryGetInstance(out T instance) {
+            instance = TryFindInstance() ? _instance : null;
+            return instance != null;
+        }
+
+        private static bool TryFindInstance() {
+            if (_instance != null) return true;
+
+            T newInstance = FindObjectOfType<T>();
+            if (newInstance == null) return false;
+
+            _instance = newInstance;
+            _instance.Initialize();
+            return true;
         }
     }
 }

@@ -52,7 +52,20 @@ namespace Infohazard.Core {
         public static void ResetStaticState() {
             _instance = null;
         }
-        
+
+        /// <summary>
+        /// Replace the singleton instance, instead of loading it from <see cref="SingletonAssetBase.ResourcePath"/>.
+        /// </summary>
+        /// <remarks>
+        /// This exists for unit tests, which need to supply their own asset.
+        /// It typically should not be called from game code.
+        /// Pass null (or call <see cref="ResetStaticState"/>) to go back to loading from Resources.
+        /// </remarks>
+        /// <param name="instance">The instance to use.</param>
+        public static void SetInstance(T instance) {
+            _instance = instance;
+        }
+
         /// <summary>
         /// Get the singleton instance of the script.
         /// </summary>
