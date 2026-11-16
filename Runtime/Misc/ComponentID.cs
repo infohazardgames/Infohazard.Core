@@ -58,7 +58,7 @@ namespace Infohazard.Core {
         /// <typeparam name="T">Type to cast the component to.</typeparam>
         /// <returns>The referenced component, or null if not found.</returns>
         public T Get<T>(Transform root) where T : Component {
-            var type = TypeUtility.GetType(Type);
+            Type type = TypeUtility.GetType(Type);
             if (type == null) {
                 Debug.LogError($"ComponentID with path {Path} has invalid type {Type}.");
                 return null;

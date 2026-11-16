@@ -46,8 +46,8 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void Constructor_StoresValue() {
-            var value = new object();
-            var handle = new Handle<object>(value);
+            object value = new object();
+            Handle<object> handle = new Handle<object>(value);
             Assert.That(handle.Value, Is.SameAs(value));
         }
 
@@ -60,14 +60,14 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void Dispose_WithoutAction_DoesNotThrow() {
-            var handle = new Handle<int>(5);
+            Handle<int> handle = new Handle<int>(5);
             Assert.That(() => handle.Dispose(), Throws.Nothing);
         }
 
         [Test]
         public void Dispose_InvokesActionWithId() {
-            var received = new List<long>();
-            var handle = new Handle<string>("a", received.Add, 42);
+            List<long> received = new List<long>();
+            Handle<string> handle = new Handle<string>("a", received.Add, 42);
 
             handle.Dispose();
 
@@ -77,7 +77,7 @@ namespace Infohazard.Core.Tests.Editor {
         [Test]
         public void Dispose_DefaultId_IsZero() {
             long received = -1;
-            var handle = new Handle<string>("a", id => received = id);
+            Handle<string> handle = new Handle<string>("a", id => received = id);
 
             handle.Dispose();
 
@@ -88,7 +88,7 @@ namespace Infohazard.Core.Tests.Editor {
         public void Dispose_Twice_InvokesActionTwice() {
             // Documented: the handle doesn't guard double-dispose; the callback must.
             int calls = 0;
-            var handle = new Handle<string>("a", _ => calls++, 1);
+            Handle<string> handle = new Handle<string>("a", _ => calls++, 1);
 
             handle.Dispose();
             handle.Dispose();
@@ -98,8 +98,8 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void Dispose_Copy_InvokesActionWithSameId() {
-            var received = new List<long>();
-            var handle = new Handle<string>("a", received.Add, 7);
+            List<long> received = new List<long>();
+            Handle<string> handle = new Handle<string>("a", received.Add, 7);
             Handle<string> copy = handle;
 
             handle.Dispose();
@@ -118,7 +118,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void Dispose_ActionThrows_Propagates() {
-            var handle = new Handle<string>("a", _ => throw new InvalidOperationException("boom"), 1);
+            Handle<string> handle = new Handle<string>("a", _ => throw new InvalidOperationException("boom"), 1);
             Assert.That(() => handle.Dispose(), Throws.InvalidOperationException.With.Message.EqualTo("boom"));
         }
 
@@ -128,17 +128,17 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void Value_WithoutValidityFunc_IsAlwaysAccessible() {
-            var value = new object();
-            var handle = new Handle<object>(value, _ => { }, 1);
+            object value = new object();
+            Handle<object> handle = new Handle<object>(value, _ => { }, 1);
             handle.Dispose();
             Assert.That(handle.Value, Is.SameAs(value));
         }
 
         [Test]
         public void Value_ValidityFuncReceivesId() {
-            var received = new List<long>();
-            var value = new object();
-            var handle = new Handle<object>(value, id => {
+            List<long> received = new List<long>();
+            object value = new object();
+            Handle<object> handle = new Handle<object>(value, id => {
                 received.Add(id);
                 return true;
             }, null, 99);
@@ -149,7 +149,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void Value_ValidityFuncFalse_Throws() {
-            var handle = new Handle<object>(new object(), _ => false, null, 1);
+            Handle<object> handle = new Handle<object>(new object(), _ => false, null, 1);
             Assert.That(() => handle.Value, Throws.InvalidOperationException);
         }
 
@@ -168,7 +168,7 @@ namespace Infohazard.Core.Tests.Editor {
         [Test]
         public void IsValid_ValidityFuncReceivesId() {
             long received = -1;
-            var handle = new Handle<object>(new object(), id => {
+            Handle<object> handle = new Handle<object>(new object(), id => {
                 received = id;
                 return true;
             }, null, 12);
@@ -181,7 +181,7 @@ namespace Infohazard.Core.Tests.Editor {
         [Test]
         public void ValidityConstructor_DisposeInvokesActionWithId() {
             long received = -1;
-            var handle = new Handle<string>("a", _ => true, id => received = id, 5);
+            Handle<string> handle = new Handle<string>("a", _ => true, id => received = id, 5);
             handle.Dispose();
             Assert.That(received, Is.EqualTo(5));
         }
@@ -192,7 +192,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void Producer_DoubleDispose_ReleasesOnce() {
-            var producer = new PooledProducer();
+            PooledProducer producer = new PooledProducer();
             Handle<object> handle = producer.Get();
 
             handle.Dispose();
@@ -204,7 +204,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void Producer_StaleHandleDispose_DoesNotReleaseReusedObject() {
-            var producer = new PooledProducer();
+            PooledProducer producer = new PooledProducer();
             Handle<object> first = producer.Get();
             object firstObject = first.Value;
             first.Dispose();
@@ -223,7 +223,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void Producer_ValueAfterDispose_Throws() {
-            var producer = new PooledProducer();
+            PooledProducer producer = new PooledProducer();
             Handle<object> handle = producer.Get();
             Assert.That(handle.IsValid, Is.True);
             Assert.That(handle.Value, Is.Not.Null);
@@ -236,7 +236,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void Producer_StaleHandle_NotEqualToLiveHandleForReusedObject() {
-            var producer = new PooledProducer();
+            PooledProducer producer = new PooledProducer();
             Handle<object> first = producer.Get();
             first.Dispose();
             Handle<object> second = producer.Get();
@@ -250,10 +250,10 @@ namespace Infohazard.Core.Tests.Editor {
         public void Producer_StaleHandle_EqualsAndHashCodeDoNotThrow() {
             // Comparing or hashing a released handle (e.g. "is this still my current path?",
             // or removing it from a HashSet) must not throw just because the handle is stale.
-            var producer = new PooledProducer();
+            PooledProducer producer = new PooledProducer();
             Handle<object> handle = producer.Get();
             Handle<object> copy = handle;
-            var set = new HashSet<Handle<object>> { handle };
+            HashSet<Handle<object>> set = new HashSet<Handle<object>> { handle };
             handle.Dispose();
 
             Assert.That(() => handle == copy, Throws.Nothing);
@@ -267,9 +267,9 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void Equals_SameValue_IsEqual() {
-            var value = new object();
-            var a = new Handle<object>(value);
-            var b = new Handle<object>(value);
+            object value = new object();
+            Handle<object> a = new Handle<object>(value);
+            Handle<object> b = new Handle<object>(value);
 
             Assert.That(a.Equals(b), Is.True);
             Assert.That(a == b, Is.True);
@@ -279,8 +279,8 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void Equals_DifferentValues_IsNotEqual() {
-            var a = new Handle<object>(new object());
-            var b = new Handle<object>(new object());
+            Handle<object> a = new Handle<object>(new object());
+            Handle<object> b = new Handle<object>(new object());
 
             Assert.That(a.Equals(b), Is.False);
             Assert.That(a == b, Is.False);
@@ -295,7 +295,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void Equals_SameValueDifferentId_IsNotEqual() {
-            var value = new object();
+            object value = new object();
             Action<long> release = _ => { };
 
             Assert.That(new Handle<object>(value, release, 1) == new Handle<object>(value, release, 2), Is.False);
@@ -304,13 +304,13 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void Equals_DifferentDisposeActions_IsNotEqual() {
-            var value = new object();
+            object value = new object();
             Assert.That(new Handle<object>(value, _ => { }, 1) == new Handle<object>(value, _ => { }, 1), Is.False);
         }
 
         [Test]
         public void Equals_DifferentValidityFuncs_IsNotEqual() {
-            var value = new object();
+            object value = new object();
             Assert.That(new Handle<object>(value, _ => true, null, 1) == new Handle<object>(value, _ => true, null, 1),
                         Is.False);
         }
@@ -319,10 +319,10 @@ namespace Infohazard.Core.Tests.Editor {
         public void Equals_DelegatesForSameMethodAndTarget_AreEqual() {
             // Delegate equality compares target and method, so handles from a producer that doesn't cache its
             // delegate still compare equal.
-            var target = new List<long>();
-            var value = new object();
-            var a = new Handle<object>(value, target.Add, 1);
-            var b = new Handle<object>(value, target.Add, 1);
+            List<long> target = new List<long>();
+            object value = new object();
+            Handle<object> a = new Handle<object>(value, target.Add, 1);
+            Handle<object> b = new Handle<object>(value, target.Add, 1);
 
             Assert.That(a == b, Is.True);
             Assert.That(a.GetHashCode(), Is.EqualTo(b.GetHashCode()));
@@ -330,7 +330,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void Equals_NullValues_AreEqualAndHashWithoutThrowing() {
-            var a = new Handle<object>(null);
+            Handle<object> a = new Handle<object>(null);
             Handle<object> b = default;
 
             Assert.That(a == b, Is.True);
@@ -345,8 +345,8 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void EqualsObject_BoxedHandle_ComparesValue() {
-            var value = new object();
-            var handle = new Handle<object>(value);
+            object value = new object();
+            Handle<object> handle = new Handle<object>(value);
 
             Assert.That(handle.Equals((object) new Handle<object>(value)), Is.True);
             Assert.That(handle.Equals((object) new Handle<object>(new object())), Is.False);
@@ -354,8 +354,8 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void EqualsObject_OtherTypes_IsFalse() {
-            var value = new object();
-            var handle = new Handle<object>(value);
+            object value = new object();
+            Handle<object> handle = new Handle<object>(value);
 
             Assert.That(handle.Equals(null), Is.False);
             Assert.That(handle.Equals(value), Is.False, "A handle should not equal its raw value.");
@@ -364,8 +364,8 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void HashSet_DeduplicatesEqualHandles() {
-            var value = new object();
-            var set = new HashSet<Handle<object>> { new(value), new(value), new(new object()) };
+            object value = new object();
+            HashSet<Handle<object>> set = new HashSet<Handle<object>> { new(value), new(value), new(new object()) };
             Assert.That(set.Count, Is.EqualTo(2));
         }
 

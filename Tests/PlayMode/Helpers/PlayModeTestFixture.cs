@@ -57,7 +57,7 @@ namespace Infohazard.Core.Tests.PlayMode {
         /// and set their serialized fields before Awake/OnEnable run.
         /// </summary>
         protected GameObject Create(string name, bool active = true, Transform parent = null) {
-            var obj = new GameObject(name);
+            GameObject obj = new GameObject(name);
             obj.SetActive(active);
             if (parent) obj.transform.SetParent(parent, false);
             _tracked.Add(obj);

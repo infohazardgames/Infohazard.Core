@@ -20,7 +20,7 @@ namespace Infohazard.Core.Editor {
         }
 
         private void ValidateEntries() {
-            var list = (UniqueNameList) target;
+            UniqueNameList list = (UniqueNameList) target;
             if (list.Entries == null) return;
 
             HashSet<UniqueNameListEntry> seenNames= new HashSet<UniqueNameListEntry>();
@@ -46,7 +46,7 @@ namespace Infohazard.Core.Editor {
         private static HashSet<Object> _validChildObjects = new HashSet<Object>();
         private void CleanupUnusedObjects() {
             _validChildObjects.Clear();
-            var list = (UniqueNameList) target;
+            UniqueNameList list = (UniqueNameList) target;
             if (list.Entries == null) return;
             
             foreach (UniqueNameListEntry entry in list.Entries) {

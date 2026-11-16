@@ -151,7 +151,7 @@ namespace Infohazard.Core.Editor {
                     }
                 } else {
                     FieldInfo fieldInfo = null;
-                    var tempTarget = reflectionTarget.GetType();
+                    Type tempTarget = reflectionTarget.GetType();
                     while (fieldInfo == null && tempTarget != null) {
                         fieldInfo = tempTarget.GetField(path, BindingFlags.NonPublic |
                                                               BindingFlags.Instance |
@@ -226,7 +226,7 @@ namespace Infohazard.Core.Editor {
         /// <param name="value">Whether the symbol should be defined.</param>
         /// <param name="group">The build target.</param>
         public static void SetSymbolDefined(string symbol, bool value, BuildTargetGroup group) {
-            var defines = GetDefinesList(group);
+            List<string> defines = GetDefinesList(group);
             if (value) {
                 if (defines.Contains(symbol)) {
                     return;

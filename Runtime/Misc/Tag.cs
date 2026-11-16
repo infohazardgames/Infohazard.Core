@@ -293,7 +293,7 @@ namespace Infohazard.Core {
         /// <returns>The created mask.</returns>
         public static long GetMask(params string[] names) {
             long mask = 0;
-            for (var i = 0; i < names.Length; i++) {
+            for (int i = 0; i < names.Length; i++) {
                 string name = names[i];
                 int index = NameToTag(name);
                 if (index < 0) {

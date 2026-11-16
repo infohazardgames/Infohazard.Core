@@ -18,7 +18,7 @@ namespace Infohazard.Core.Tests.PlayMode {
         [SetUp]
         public void SetUp() {
             GameObject volumeObject = Create("Volume");
-            var trigger = volumeObject.AddComponent<BoxCollider>();
+            BoxCollider trigger = volumeObject.AddComponent<BoxCollider>();
             trigger.isTrigger = true;
             trigger.size = Vector3.one * 2;
             _volume = volumeObject.AddComponent<TriggerVolume>();
@@ -34,7 +34,7 @@ namespace Infohazard.Core.Tests.PlayMode {
 
         [Test]
         public void DestroyingControlledColliderBeforeVolume_DoesNotThrow() {
-            var controlled = Create("Controlled").AddComponent<BoxCollider>();
+            BoxCollider controlled = Create("Controlled").AddComponent<BoxCollider>();
             SetField(_volume, "_controlledColliders", new Collider[] { controlled });
 
             Object.DestroyImmediate(controlled.gameObject);
@@ -49,7 +49,7 @@ namespace Infohazard.Core.Tests.PlayMode {
             obj.tag = tag;
             obj.transform.position = Outside;
             obj.AddComponent<BoxCollider>().size = Vector3.one * 0.5f;
-            var rb = obj.AddComponent<Rigidbody>();
+            Rigidbody rb = obj.AddComponent<Rigidbody>();
             rb.isKinematic = true;
             rb.useGravity = false;
             return obj;
@@ -134,7 +134,7 @@ namespace Infohazard.Core.Tests.PlayMode {
 
         [Test]
         public async Task DisablingVolume_ExitsOccupantsAndTogglesControlledColliders() {
-            var controlled = Create("Controlled").AddComponent<BoxCollider>();
+            BoxCollider controlled = Create("Controlled").AddComponent<BoxCollider>();
             SetField(_volume, "_controlledColliders", new Collider[] { controlled });
             GameObject player = CreateOccupant("Player1");
             await MoveAndSimulate(player, Vector3.zero);
@@ -176,14 +176,14 @@ namespace Infohazard.Core.Tests.PlayMode {
         }
 
         private T CreateCaster<T>() where T : Collider {
-            var caster = Create("Caster").AddComponent<T>();
+            T caster = Create("Caster").AddComponent<T>();
             Physics.SyncTransforms();
             return caster;
         }
 
         [Test]
         public void BoxCollider_HitsTarget() {
-            var caster = CreateCaster<BoxCollider>();
+            BoxCollider caster = CreateCaster<BoxCollider>();
             Assert.That(caster.ColliderCast(0, Vector3.forward, out RaycastHit hit, 10), Is.True);
             Assert.That(hit.collider, Is.SameAs(_target));
             Assert.That(hit.distance, Is.EqualTo(4).Within(0.05f));
@@ -191,7 +191,7 @@ namespace Infohazard.Core.Tests.PlayMode {
 
         [Test]
         public void SphereCollider_HitsTarget() {
-            var caster = CreateCaster<SphereCollider>();
+            SphereCollider caster = CreateCaster<SphereCollider>();
             Assert.That(caster.ColliderCast(0, Vector3.forward, out RaycastHit hit, 10), Is.True);
             Assert.That(hit.collider, Is.SameAs(_target));
             Assert.That(hit.distance, Is.EqualTo(4).Within(0.05f));
@@ -199,7 +199,7 @@ namespace Infohazard.Core.Tests.PlayMode {
 
         [Test]
         public void CapsuleCollider_HitsTarget() {
-            var caster = CreateCaster<CapsuleCollider>();
+            CapsuleCollider caster = CreateCaster<CapsuleCollider>();
             Assert.That(caster.ColliderCast(0, Vector3.forward, out RaycastHit hit, 10), Is.True);
             Assert.That(hit.collider, Is.SameAs(_target));
             Assert.That(hit.distance, Is.EqualTo(4).Within(0.05f));
@@ -207,20 +207,20 @@ namespace Infohazard.Core.Tests.PlayMode {
 
         [Test]
         public void Padding_ShrinksCastShape() {
-            var caster = CreateCaster<BoxCollider>();
+            BoxCollider caster = CreateCaster<BoxCollider>();
             caster.ColliderCast(0.25f, Vector3.forward, out RaycastHit hit, 10);
             Assert.That(hit.distance, Is.EqualTo(4.25f).Within(0.05f));
         }
 
         [Test]
         public void MaxDistance_TooShort_Misses() {
-            var caster = CreateCaster<SphereCollider>();
+            SphereCollider caster = CreateCaster<SphereCollider>();
             Assert.That(caster.ColliderCast(0, Vector3.forward, out _, 2), Is.False);
         }
 
         [Test]
         public void NonAlloc_ReturnsHits() {
-            var hits = new RaycastHit[4];
+            RaycastHit[] hits = new RaycastHit[4];
             foreach (Collider caster in new Collider[] {
                          CreateCaster<BoxCollider>(), CreateCaster<SphereCollider>(), CreateCaster<CapsuleCollider>(),
                      }) {

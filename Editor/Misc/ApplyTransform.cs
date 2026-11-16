@@ -106,11 +106,11 @@ namespace Infohazard.Core.Editor {
         }
 
         private static void OffsetAllColliders(GameObject obj, Vector3 offset) {
-            foreach (var col in obj.GetComponents<Collider>()) {
+            foreach (Collider col in obj.GetComponents<Collider>()) {
                 SetColliderOffset(col, GetColliderOffset(col) + offset);
             }
 
-            foreach (var col in obj.GetComponents<Collider2D>()) {
+            foreach (Collider2D col in obj.GetComponents<Collider2D>()) {
                 col.offset += (Vector2)offset;
             }
         }
@@ -150,7 +150,7 @@ namespace Infohazard.Core.Editor {
 
                 (Quaternion rot, Vector3 pos)[] childRotations = new (Quaternion, Vector3)[obj.transform.childCount];
                 for (int i = 0; i < obj.transform.childCount; i++) {
-                    var child = obj.transform.GetChild(i);
+                    Transform child = obj.transform.GetChild(i);
                     childRotations[i].rot = child.rotation;
                     childRotations[i].pos = child.position;
                 }
@@ -307,14 +307,14 @@ namespace Infohazard.Core.Editor {
 
         [MenuItem("Tools/Infohazard/Apply Transform/Scale")]
         public static void ApplyScale() {
-            foreach (var obj in Selection.gameObjects) {
+            foreach (GameObject obj in Selection.gameObjects) {
                 if (obj && obj.transform.localScale != Vector3.one) {
                     RecordUndo(obj, "Apply Scale");
                     Vector3 oldScale = obj.transform.localScale;
                     obj.transform.localScale = Vector3.one;
 
                     for (int i = 0; i < obj.transform.childCount; i++) {
-                        var child = obj.transform.GetChild(i);
+                        Transform child = obj.transform.GetChild(i);
                         Vector3 v = child.transform.localPosition;
                         v.x *= oldScale.x;
                         v.y *= oldScale.y;
@@ -322,16 +322,16 @@ namespace Infohazard.Core.Editor {
                         child.transform.localPosition = v;
 
                         v = child.transform.localScale;
-                        var map = GetScaleMapping(child.transform.localRotation);
-                        var sr = map.MultiplyVector(oldScale);
+                        Matrix4x4 map = GetScaleMapping(child.transform.localRotation);
+                        Vector3 sr = map.MultiplyVector(oldScale);
                         v.x *= sr.x;
                         v.y *= sr.y;
                         v.z *= sr.z;
                         child.transform.localScale = v;
                     }
 
-                    foreach (var col in obj.GetComponents<Collider>()) {
-                        var colOffset = GetColliderOffset(col);
+                    foreach (Collider col in obj.GetComponents<Collider>()) {
+                        Vector3 colOffset = GetColliderOffset(col);
                         colOffset.Scale(oldScale);
                         SetColliderOffset(col, colOffset);
                         switch (col) {
@@ -352,8 +352,8 @@ namespace Infohazard.Core.Editor {
                         }
                     }
 
-                    foreach (var col in obj.GetComponents<Collider2D>()) {
-                        var colOffset = col.offset;
+                    foreach (Collider2D col in obj.GetComponents<Collider2D>()) {
+                        Vector2 colOffset = col.offset;
                         colOffset.Scale(oldScale);
                         col.offset = colOffset;
                         switch (col) {
@@ -387,7 +387,7 @@ namespace Infohazard.Core.Editor {
         }
 
         private static void RecordUndo(GameObject obj, string message) {
-            var objs = new List<Object>();
+            List<Object> objs = new List<Object>();
             objs.Add(obj.transform);
             for (int i = 0; i < obj.transform.childCount; i++) {
                 objs.Add(obj.transform.GetChild(i));

@@ -37,7 +37,7 @@ namespace Infohazard.Core.Tests.Editor {
         }
 
         private void SetPooled(bool pooled) {
-            var serializedObject = new SerializedObject(_prefab);
+            SerializedObject serializedObject = new SerializedObject(_prefab);
             serializedObject.FindProperty("_pooled").boolValue = pooled;
             serializedObject.ApplyModifiedPropertiesWithoutUndo();
         }

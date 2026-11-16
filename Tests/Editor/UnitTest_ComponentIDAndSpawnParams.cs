@@ -19,7 +19,7 @@ namespace Infohazard.Core.Tests.Editor {
             GameObject child = Create("Child", root.transform);
             BoxCollider target = Create<BoxCollider>("Target", child.transform);
 
-            var id = new ComponentID(root.transform, target);
+            ComponentID id = new ComponentID(root.transform, target);
 
             Assert.That(id.Get<BoxCollider>(root.transform), Is.SameAs(target));
             Assert.That(id.Get<Collider>(root.transform), Is.SameAs(target), "Base types are allowed.");
@@ -28,7 +28,7 @@ namespace Infohazard.Core.Tests.Editor {
         [Test]
         public void Get_ComponentOnRoot_RoundTrips() {
             BoxCollider target = Create<BoxCollider>("Root");
-            var id = new ComponentID(target.transform, target);
+            ComponentID id = new ComponentID(target.transform, target);
             Assert.That(id.Get<BoxCollider>(target.transform), Is.SameAs(target));
         }
 
@@ -36,7 +36,7 @@ namespace Infohazard.Core.Tests.Editor {
         public void Get_WorksOnACopyOfTheHierarchy() {
             GameObject root = Create("Root");
             BoxCollider target = Create<BoxCollider>("Target", root.transform);
-            var id = new ComponentID(root.transform, target);
+            ComponentID id = new ComponentID(root.transform, target);
 
             GameObject copy = Track(Object.Instantiate(root));
 
@@ -50,7 +50,7 @@ namespace Infohazard.Core.Tests.Editor {
         public void Get_NotAssignableType_LogsErrorAndReturnsNull() {
             GameObject root = Create("Root");
             BoxCollider target = Create<BoxCollider>("Target", root.transform);
-            var id = new ComponentID(root.transform, target);
+            ComponentID id = new ComponentID(root.transform, target);
 
             LogAssert.Expect(LogType.Error, new Regex("is not assignable to given type"));
             Assert.That(id.Get<Rigidbody>(root.transform), Is.Null);

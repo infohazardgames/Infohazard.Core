@@ -26,7 +26,7 @@ namespace Infohazard.Core.Editor {
         }
 
         private bool ShouldDraw(SerializedProperty property) {
-            var attr = (ConditionalDrawAttribute)attribute;
+            ConditionalDrawAttribute attr = (ConditionalDrawAttribute)attribute;
 
             // Find condition property.
             // Its path relative to the SerializedObject is the same as the main property path,
@@ -45,7 +45,7 @@ namespace Infohazard.Core.Editor {
                 Debug.LogError("Could not find property " + attr.Condition + " on object " + property.serializedObject.targetObject);
                 return true;
             } else {
-                var value = condProperty.FindValue();
+                object value = condProperty.FindValue();
                 return (Equals(value, attr.Value) == attr.IsEqual);
             }
         }

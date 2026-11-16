@@ -26,7 +26,7 @@ namespace Infohazard.Core.Tests.Editor {
         }
 
         private TestPropertyHost CreateHost() {
-            var host = ScriptableObject.CreateInstance<TestPropertyHost>();
+            TestPropertyHost host = ScriptableObject.CreateInstance<TestPropertyHost>();
             _created.Add(host);
             return host;
         }
@@ -163,8 +163,8 @@ namespace Infohazard.Core.Tests.Editor {
             source._object = source;
             TestPropertyHost destination = CreateHost();
 
-            var destObject = new SerializedObject(destination);
-            var sourceObject = new SerializedObject(source);
+            SerializedObject destObject = new SerializedObject(destination);
+            SerializedObject sourceObject = new SerializedObject(source);
             foreach (string field in new[] { "_int", "_string", "_vector3", "_enum", "_object" }) {
                 destObject.FindProperty(field).CopyFrom(sourceObject.FindProperty(field));
             }
@@ -186,8 +186,8 @@ namespace Infohazard.Core.Tests.Editor {
                                      new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(0.5f, 1) });
             TestPropertyHost destination = CreateHost();
 
-            var destObject = new SerializedObject(destination);
-            var sourceObject = new SerializedObject(source);
+            SerializedObject destObject = new SerializedObject(destination);
+            SerializedObject sourceObject = new SerializedObject(source);
             destObject.FindProperty("_curve").CopyFrom(sourceObject.FindProperty("_curve"));
             destObject.FindProperty("_gradient").CopyFrom(sourceObject.FindProperty("_gradient"));
             destObject.ApplyModifiedPropertiesWithoutUndo();
@@ -204,8 +204,8 @@ namespace Infohazard.Core.Tests.Editor {
             source._array = new[] { 1, 2, 3 };
             TestPropertyHost destination = CreateHost();
 
-            var destObject = new SerializedObject(destination);
-            var sourceObject = new SerializedObject(source);
+            SerializedObject destObject = new SerializedObject(destination);
+            SerializedObject sourceObject = new SerializedObject(source);
             destObject.FindProperty("_array").CopyFrom(sourceObject.FindProperty("_array"));
             destObject.ApplyModifiedPropertiesWithoutUndo();
             sourceObject.ApplyModifiedPropertiesWithoutUndo();
@@ -223,7 +223,7 @@ namespace Infohazard.Core.Tests.Editor {
             destination._int = 100;
             destination._string = "top-level";
 
-            var destObject = new SerializedObject(destination);
+            SerializedObject destObject = new SerializedObject(destination);
             destObject.FindProperty("_nested").CopyFrom(new SerializedObject(source).FindProperty("_nested"));
             destObject.ApplyModifiedPropertiesWithoutUndo();
 
@@ -242,7 +242,7 @@ namespace Infohazard.Core.Tests.Editor {
             destination._int = 100;
             destination._string = "top-level";
 
-            var destObject = new SerializedObject(destination);
+            SerializedObject destObject = new SerializedObject(destination);
             destObject.FindProperty("_nested").CopyFrom(new SerializedObject(source));
             destObject.ApplyModifiedPropertiesWithoutUndo();
 
@@ -254,7 +254,7 @@ namespace Infohazard.Core.Tests.Editor {
         [Test]
         public void CopyFrom_MismatchedTypes_LogsError() {
             TestPropertyHost host = CreateHost();
-            var serializedObject = new SerializedObject(host);
+            SerializedObject serializedObject = new SerializedObject(host);
 
             UnityEngine.TestTools.LogAssert.Expect(LogType.Error, "SerializedProperty types do not match.");
             serializedObject.FindProperty("_int").CopyFrom(serializedObject.FindProperty("_string"));
@@ -319,7 +319,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void ObjectImplementingInterfaces_IsReturned() {
-            var asset = ScriptableObject.CreateInstance<TestPropertyHost>();
+            TestPropertyHost asset = ScriptableObject.CreateInstance<TestPropertyHost>();
             _assets.Add(asset);
 
             Assert.That(Validator(typeof(ITestInterfaceA))(asset), Is.SameAs(asset));
@@ -328,7 +328,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void ObjectNotImplementingInterface_ReturnsNull() {
-            var asset = ScriptableObject.CreateInstance<UniqueNameListEntry>();
+            UniqueNameListEntry asset = ScriptableObject.CreateInstance<UniqueNameListEntry>();
             _assets.Add(asset);
             Assert.That(Validator(typeof(ITestInterfaceA))(asset), Is.Null);
         }
@@ -336,7 +336,7 @@ namespace Infohazard.Core.Tests.Editor {
         [Test]
         public void GameObject_ReturnsImplementingComponent() {
             GameObject obj = Create("Obj");
-            var component = obj.AddComponent<SingleInterfaceComponent>();
+            SingleInterfaceComponent component = obj.AddComponent<SingleInterfaceComponent>();
 
             Assert.That(Validator(typeof(ITestInterfaceA))(obj), Is.SameAs(component));
             Assert.That(Validator(typeof(IEnumerable))(obj), Is.SameAs(obj.transform));
@@ -351,7 +351,7 @@ namespace Infohazard.Core.Tests.Editor {
         [Test]
         public void GameObject_MultipleInterfacesOnOneComponent_ReturnsComponent() {
             GameObject obj = Create("Obj");
-            var component = obj.AddComponent<MultiInterfaceComponent>();
+            MultiInterfaceComponent component = obj.AddComponent<MultiInterfaceComponent>();
 
             Assert.That(Validator(typeof(ITestInterfaceA), typeof(ITestInterfaceB))(obj), Is.SameAs(component));
         }
@@ -360,7 +360,7 @@ namespace Infohazard.Core.Tests.Editor {
         public void GameObject_InterfacesSplitAcrossComponents_ReturnsComponentImplementingAll() {
             GameObject obj = Create("Obj");
             obj.AddComponent<SingleInterfaceComponent>();
-            var both = obj.AddComponent<MultiInterfaceComponent>();
+            MultiInterfaceComponent both = obj.AddComponent<MultiInterfaceComponent>();
 
             Assert.That(Validator(typeof(ITestInterfaceA), typeof(ITestInterfaceB))(obj), Is.SameAs(both));
         }

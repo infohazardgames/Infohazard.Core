@@ -17,7 +17,7 @@ namespace Infohazard.Core.Tests.PlayMode {
         [Test]
         public void RetainAndRelease_RegisterAndBalanceHandler() {
             Spawnable prefab = CreateSpawnablePrefab();
-            var spawnRef = new SpawnRef(prefab.gameObject);
+            SpawnRef spawnRef = new SpawnRef(prefab.gameObject);
 
             spawnRef.Retain();
             Assert.That(PoolManager.Instance.TryGetPoolHandler(prefab, out IPoolHandler handler), Is.True);
@@ -30,7 +30,7 @@ namespace Infohazard.Core.Tests.PlayMode {
         [Test]
         public void Spawn_AfterRetain_SpawnsPooledInstance() {
             Spawnable prefab = CreateSpawnablePrefab();
-            var spawnRef = new SpawnRef(prefab.gameObject);
+            SpawnRef spawnRef = new SpawnRef(prefab.gameObject);
             spawnRef.Retain();
 
             GameObject instance = spawnRef.Spawn(new SpawnParams { Position = Vector3.one });
@@ -45,14 +45,14 @@ namespace Infohazard.Core.Tests.PlayMode {
 
         [Test]
         public void Spawn_BeforeRetain_LogsErrorAndReturnsNull() {
-            var spawnRef = new SpawnRef(CreateSpawnablePrefab().gameObject);
+            SpawnRef spawnRef = new SpawnRef(CreateSpawnablePrefab().gameObject);
             LogAssert.Expect(LogType.Error, new Regex("Trying to spawn non-loaded SpawnRef"));
             Assert.That(spawnRef.Spawn(), Is.Null);
         }
 
         [Test]
         public void Release_BeforeRetain_LogsError() {
-            var spawnRef = new SpawnRef(CreateSpawnablePrefab().gameObject);
+            SpawnRef spawnRef = new SpawnRef(CreateSpawnablePrefab().gameObject);
             LogAssert.Expect(LogType.Error, new Regex("Trying to release non-loaded SpawnRef"));
             spawnRef.Release();
         }
@@ -60,7 +60,7 @@ namespace Infohazard.Core.Tests.PlayMode {
         [Test]
         public void Spawn_PrefabWithoutSpawnable_InstantiatesPlainObject() {
             GameObject prefab = Create("PlainPrefab", active: false);
-            var spawnRef = new SpawnRef(prefab);
+            SpawnRef spawnRef = new SpawnRef(prefab);
             spawnRef.Retain();
 
             GameObject instance = Track(spawnRef.Spawn());
@@ -74,8 +74,8 @@ namespace Infohazard.Core.Tests.PlayMode {
         [Test]
         public void TwoSpawnRefs_SamePrefab_ShareHandler() {
             Spawnable prefab = CreateSpawnablePrefab();
-            var a = new SpawnRef(prefab.gameObject);
-            var b = new SpawnRef(prefab.gameObject);
+            SpawnRef a = new SpawnRef(prefab.gameObject);
+            SpawnRef b = new SpawnRef(prefab.gameObject);
 
             a.Retain();
             b.Retain();
@@ -88,7 +88,7 @@ namespace Infohazard.Core.Tests.PlayMode {
         public void GenericSpawnRef_ReturnsComponent() {
             Spawnable prefab = CreateSpawnablePrefab();
             BoxCollider prefabCollider = prefab.gameObject.AddComponent<BoxCollider>();
-            var spawnRef = new SpawnRef<BoxCollider>(prefabCollider);
+            SpawnRef<BoxCollider> spawnRef = new SpawnRef<BoxCollider>(prefabCollider);
             spawnRef.Retain();
 
             BoxCollider instance = spawnRef.Spawn();

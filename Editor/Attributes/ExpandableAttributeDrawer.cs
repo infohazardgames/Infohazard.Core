@@ -94,7 +94,7 @@ namespace Infohazard.Core.Editor {
 
             // Apply indent then reset indent level.
             position = EditorGUI.IndentedRect(position);
-            using var indentScope = new EditorGUI.IndentLevelScope(-EditorGUI.indentLevel);
+            using EditorGUI.IndentLevelScope indentScope = new EditorGUI.IndentLevelScope(-EditorGUI.indentLevel);
 
             // Get height of the first line (the main property).
             Rect propertyRect = position;
@@ -210,7 +210,7 @@ namespace Infohazard.Core.Editor {
                     // We pass true to the root SerializedProperty to enter its child list,
                     // then pass false to keep going without recursing further.
                     // The expanded child properties will be handled by the inner PropertyField call.
-                    var iter = so.GetIterator();
+                    SerializedProperty iter = so.GetIterator();
                     bool first = true;
                     while (iter.NextVisible(first)) {
                         if (iter.name == "m_Script") continue;

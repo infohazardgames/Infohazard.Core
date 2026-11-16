@@ -78,7 +78,7 @@ namespace Infohazard.Core {
         public static T Instance {
             get {
                 if (_instance == null) {
-                    var dummy = CreateInstance<T>();
+                    T dummy = CreateInstance<T>();
                     string path = Path.ChangeExtension(dummy.ResourcePath, null);
                     DestroyImmediate(dummy);
                     

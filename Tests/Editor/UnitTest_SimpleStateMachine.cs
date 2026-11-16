@@ -31,7 +31,7 @@ namespace Infohazard.Core.Tests.Editor {
         }
 
         private SimpleStateMachine<TestState> CreateMachine() {
-            var machine = new SimpleStateMachine<TestState>();
+            SimpleStateMachine<TestState> machine = new SimpleStateMachine<TestState>();
             machine.AddState(TestState.A, LoggingState("A"));
             machine.AddState(TestState.B, LoggingState("B"));
             machine.AddState(TestState.C, LoggingState("C"));
@@ -65,7 +65,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void SetCurrentStateKey_UnknownKey_ThrowsAndKeepsState() {
-            var machine = new SimpleStateMachine<TestState>();
+            SimpleStateMachine<TestState> machine = new SimpleStateMachine<TestState>();
             machine.AddState(TestState.A, LoggingState("A"));
             machine.CurrentStateKey = TestState.A;
 
@@ -87,7 +87,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void NullArguments_Throw() {
-            var machine = new SimpleStateMachine<string>();
+            SimpleStateMachine<string> machine = new SimpleStateMachine<string>();
             machine.AddState("a", new StateMachineState());
             Assert.Throws<ArgumentNullException>(() => machine.CurrentStateKey = null);
             Assert.Throws<ArgumentNullException>(() => machine.AddState(null, new StateMachineState()));
@@ -132,8 +132,8 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void Update_StateChangedDuringUpdate_SkipsTransitions() {
-            var machine = new SimpleStateMachine<TestState>();
-            var stateA = new StateMachineState();
+            SimpleStateMachine<TestState> machine = new SimpleStateMachine<TestState>();
+            StateMachineState stateA = new StateMachineState();
             stateA.OnUpdate = () => machine.CurrentStateKey = TestState.B;
             machine.AddState(TestState.A, stateA);
             machine.AddState(TestState.B, new StateMachineState());
@@ -182,14 +182,14 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void Update_ReferenceKeyBeforeStateSet_ThrowsInvalidOperation() {
-            var machine = new SimpleStateMachine<string>();
+            SimpleStateMachine<string> machine = new SimpleStateMachine<string>();
             machine.AddState("a", new StateMachineState());
             Assert.Throws<InvalidOperationException>(() => machine.Update());
         }
 
         [Test]
         public void SetCurrentStateKey_DefaultKey_EntersState() {
-            var machine = new SimpleStateMachine<TestState>();
+            SimpleStateMachine<TestState> machine = new SimpleStateMachine<TestState>();
             machine.AddState(TestState.None, LoggingState("None"));
             machine.CurrentStateKey = TestState.None;
             Assert.That(_log, Is.EqualTo(new[] { "enter None" }));

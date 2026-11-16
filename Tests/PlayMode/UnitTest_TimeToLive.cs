@@ -13,7 +13,7 @@ namespace Infohazard.Core.Tests.PlayMode {
         private TimeToLive CreateTimeToLive(float timeToLive, float linger = 0, SpawnRef spawnOnDeath = null) {
             GameObject obj = Create("TimeToLive", active: false);
             obj.transform.position = new Vector3(3, 4, 5);
-            var ttl = obj.AddComponent<TimeToLive>();
+            TimeToLive ttl = obj.AddComponent<TimeToLive>();
             SetField(ttl, "_timeToLive", timeToLive);
             SetField(ttl, "_linger", linger);
             if (spawnOnDeath != null) SetField(ttl, "_spawnObjectOnDeath", spawnOnDeath);

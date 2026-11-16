@@ -25,7 +25,7 @@ namespace Infohazard.Core.Editor {
 
         public override void OnGUI(Rect position, SerializedProperty property, GUIContent label) {
             if (property.isExpanded) {
-                var list = GetList(property);
+                ReorderableList list = GetList(property);
                 list.DoList(position);
             } else {
                 property.isExpanded = EditorGUI.Foldout(position, property.isExpanded, label);
@@ -51,13 +51,13 @@ namespace Infohazard.Core.Editor {
         }
 
         protected virtual SerializedProperty GetElementProperty(SerializedProperty prop, int index) {
-            var listProp = GetListProperty(prop);
-            var childProp = listProp.GetArrayElementAtIndex(index);
+            SerializedProperty listProp = GetListProperty(prop);
+            SerializedProperty childProp = listProp.GetArrayElementAtIndex(index);
             return childProp;
         }
 
         protected virtual void DrawElement(Rect rect, int index, bool isActive, bool isFocused, SerializedProperty prop) {
-            var childProp = GetElementProperty(prop, index);
+            SerializedProperty childProp = GetElementProperty(prop, index);
             bool isExpanded = childProp.isExpanded || !showExpanders;
             rect.height = EditorGUI.GetPropertyHeight(childProp, GUIContent.none, isExpanded);
 
@@ -66,7 +66,7 @@ namespace Infohazard.Core.Editor {
 
             GUIContent propHeader = new GUIContent(childProp.displayName);
             if (!string.IsNullOrEmpty(labelProperty)) {
-                var dispProp = childProp.FindPropertyRelative(labelProperty);
+                SerializedProperty dispProp = childProp.FindPropertyRelative(labelProperty);
                 if (dispProp != null) {
                     if (dispProp.propertyType == SerializedPropertyType.String) {
                         if (!string.IsNullOrEmpty(dispProp.stringValue)) {
@@ -83,7 +83,7 @@ namespace Infohazard.Core.Editor {
         }
 
         protected virtual void DrawElementBackground(Rect rect, int index, bool active, bool focused, SerializedProperty prop) {
-            var listProp = GetListProperty(prop);
+            SerializedProperty listProp = GetListProperty(prop);
             if (_bgStyle == null)
                 _bgStyle = GUI.skin.FindStyle("MeTransitionSelectHead");
             if (focused == false)
@@ -93,9 +93,9 @@ namespace Infohazard.Core.Editor {
         }
 
         protected virtual ReorderableList CreateList(SerializedProperty prop) {
-            var listProp = GetListProperty(prop);
+            SerializedProperty listProp = GetListProperty(prop);
 
-            var list = new ReorderableList(prop.serializedObject, listProp, true, true, true, true);
+            ReorderableList list = new ReorderableList(prop.serializedObject, listProp, true, true, true, true);
             list.drawHeaderCallback = rect => DrawHeader(rect, prop);
             list.drawElementCallback = (rect, index, isActive, isFocused) => DrawElement(rect, index, isActive, isFocused, prop);
             list.elementHeightCallback = index => GetElementHeight(listProp, index);

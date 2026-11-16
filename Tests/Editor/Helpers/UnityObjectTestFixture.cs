@@ -36,7 +36,7 @@ namespace Infohazard.Core.Tests.Editor {
         }
 
         protected GameObject Create(string name, Transform parent = null) {
-            var obj = new GameObject(name);
+            GameObject obj = new GameObject(name);
             if (parent) obj.transform.SetParent(parent, false);
             _createdObjects.Add(obj);
             return obj;

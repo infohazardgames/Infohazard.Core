@@ -20,7 +20,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void Constructor_WithTimeSource_InitializesInCustomMode() {
-            var timer = new PassiveTimer(5, _time);
+            PassiveTimer timer = new PassiveTimer(5, _time);
 
             Assert.That(timer.Mode, Is.EqualTo(TimeMode.Custom));
             Assert.That(timer.TimeSource, Is.SameAs(_time));
@@ -33,21 +33,21 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void Constructor_InitializeFalse_IsNotInitialized() {
-            var timer = new PassiveTimer(5, _time, initialize: false);
+            PassiveTimer timer = new PassiveTimer(5, _time, initialize: false);
             Assert.That(timer.IsInitialized, Is.False);
             Assert.That(timer.HasIntervalStarted, Is.False);
         }
 
         [Test]
         public void Constructor_ZeroInitialInterval_IsEndedImmediately() {
-            var timer = new PassiveTimer(0, 5, _time);
+            PassiveTimer timer = new PassiveTimer(0, 5, _time);
             Assert.That(timer.IsIntervalEnded, Is.True);
             Assert.That(timer.HasIntervalStarted, Is.False);
         }
 
         [Test]
         public void Constructor_InitialInterval_EndsAfterInitialInterval() {
-            var timer = new PassiveTimer(1, 5, _time);
+            PassiveTimer timer = new PassiveTimer(1, 5, _time);
 
             _time.Advance(0.9f);
             Assert.That(timer.IsIntervalEnded, Is.False);
@@ -70,7 +70,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void TryConsume_SucceedsOncePerInterval() {
-            var timer = new PassiveTimer(5, _time);
+            PassiveTimer timer = new PassiveTimer(5, _time);
             Assert.That(timer.TryConsume(), Is.False);
 
             _time.Advance(5);
@@ -83,7 +83,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void StartInterval_RestartsCountdown() {
-            var timer = new PassiveTimer(5, _time);
+            PassiveTimer timer = new PassiveTimer(5, _time);
             _time.Advance(4);
             timer.StartInterval();
             _time.Advance(4);
@@ -93,7 +93,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void EndInterval_EndsImmediately() {
-            var timer = new PassiveTimer(5, _time);
+            PassiveTimer timer = new PassiveTimer(5, _time);
             timer.EndInterval();
             Assert.That(timer.IsIntervalEnded, Is.True);
             AssertApprox(0, timer.TimeUntilIntervalEnd);
@@ -105,7 +105,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void TimeQueries_PartwayThroughInterval() {
-            var timer = new PassiveTimer(5, _time);
+            PassiveTimer timer = new PassiveTimer(5, _time);
             _time.Advance(2);
 
             AssertApprox(3, timer.TimeUntilIntervalEnd);
@@ -119,7 +119,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void TimeQueries_AfterIntervalEnded_AreClamped() {
-            var timer = new PassiveTimer(5, _time);
+            PassiveTimer timer = new PassiveTimer(5, _time);
             _time.Advance(7);
 
             AssertApprox(0, timer.TimeUntilIntervalEnd);
@@ -131,7 +131,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void TimeSetters_MoveIntervalStart() {
-            var timer = new PassiveTimer(5, _time);
+            PassiveTimer timer = new PassiveTimer(5, _time);
 
             timer.TimeUntilIntervalEnd = 1;
             AssertApprox(4, timer.TimeSinceIntervalStart);
@@ -142,7 +142,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void DidIntervalEndThisFrame_TrueOnlyOnCrossingFrame() {
-            var timer = new PassiveTimer(5, _time);
+            PassiveTimer timer = new PassiveTimer(5, _time);
 
             _time.Advance(4);
             Assert.That(timer.DidIntervalEndThisFrame, Is.False);
@@ -156,14 +156,14 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void DidIntervalEndThisFrame_FalseBeforeIntervalStarted() {
-            var timer = new PassiveTimer(0, 5, _time);
+            PassiveTimer timer = new PassiveTimer(0, 5, _time);
             _time.Advance(0.1f);
             Assert.That(timer.DidIntervalEndThisFrame, Is.False);
         }
 
         [Test]
         public void Ratios_ZeroInterval_AreNotNaN() {
-            var timer = new PassiveTimer(0, _time);
+            PassiveTimer timer = new PassiveTimer(0, _time);
             Assert.That(timer.RatioUntilIntervalEnd, Is.EqualTo(0));
             Assert.That(timer.RatioSinceIntervalStart, Is.EqualTo(1));
         }
@@ -174,7 +174,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void Pause_FreezesTimer() {
-            var timer = new PassiveTimer(5, _time);
+            PassiveTimer timer = new PassiveTimer(5, _time);
             _time.Advance(2);
             float pausedTime = timer.CurrentTime;
 
@@ -190,7 +190,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void Resume_AccumulatesPausedTime() {
-            var timer = new PassiveTimer(5, _time);
+            PassiveTimer timer = new PassiveTimer(5, _time);
             _time.Advance(2);
             timer.IsPaused = true;
             _time.Advance(10);
@@ -205,7 +205,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void Pause_SettingTwice_CountsPausedTimeOnce() {
-            var timer = new PassiveTimer(5, _time);
+            PassiveTimer timer = new PassiveTimer(5, _time);
             timer.IsPaused = true;
             _time.Advance(1);
             timer.IsPaused = true;
@@ -222,30 +222,30 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void DeltaTime_CustomMode_ReadsSource() {
-            var timer = new PassiveTimer(5, _time);
+            PassiveTimer timer = new PassiveTimer(5, _time);
             _time.Advance(0.25f);
             AssertApprox(0.25f, timer.DeltaTime);
         }
 
         [Test]
         public void TimeSource_SwappedMidInterval_TakesEffect() {
-            var timer = new PassiveTimer(5, _time);
+            PassiveTimer timer = new PassiveTimer(5, _time);
             timer.TimeSource = new ManualTimeSource(_time.Time + 10);
             Assert.That(timer.IsIntervalEnded, Is.True);
         }
 
         [Test]
         public void CustomMode_NullSource_Throws() {
-            var timer = new PassiveTimer(5, TimeMode.Custom, initialize: false);
+            PassiveTimer timer = new PassiveTimer(5, TimeMode.Custom, initialize: false);
             Assert.Throws<InvalidOperationException>(() => _ = timer.CurrentTimeWithoutPause);
             Assert.Throws<InvalidOperationException>(() => _ = timer.DeltaTime);
         }
 
         [Test]
         public void BuiltInModes_ReadUnityClocks() {
-            var scaled = new PassiveTimer(5, TimeMode.Scaled);
-            var unscaled = new PassiveTimer(5, TimeMode.Unscaled);
-            var realtime = new PassiveTimer(5, TimeMode.Realtime);
+            PassiveTimer scaled = new PassiveTimer(5, TimeMode.Scaled);
+            PassiveTimer unscaled = new PassiveTimer(5, TimeMode.Unscaled);
+            PassiveTimer realtime = new PassiveTimer(5, TimeMode.Realtime);
 
             Assert.That(scaled.CurrentTimeWithoutPause, Is.EqualTo(Time.time));
             Assert.That(unscaled.CurrentTimeWithoutPause, Is.EqualTo(Time.unscaledTime));
@@ -256,7 +256,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void RealtimeMode_HasNoDeltaTimeOrFrameEnd() {
-            var timer = new PassiveTimer(0, 5, TimeMode.Realtime);
+            PassiveTimer timer = new PassiveTimer(0, 5, TimeMode.Realtime);
             Assert.Throws<ArgumentOutOfRangeException>(() => _ = timer.DeltaTime);
             Assert.That(timer.DidIntervalEndThisFrame, Is.False);
         }

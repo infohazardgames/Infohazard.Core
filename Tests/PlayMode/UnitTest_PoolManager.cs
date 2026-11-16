@@ -42,7 +42,7 @@ namespace Infohazard.Core.Tests.PlayMode {
             prefab.gameObject.AddComponent<SpawnRecorder>();
 
             Spawnable instance = Spawnable.Spawn(prefab, new SpawnParams { PersistedInstanceID = 42 });
-            var recorder = instance.GetComponent<SpawnRecorder>();
+            SpawnRecorder recorder = instance.GetComponent<SpawnRecorder>();
             Assert.That(recorder.SpawnedCount, Is.EqualTo(1));
             Assert.That(recorder.SetupCount, Is.EqualTo(1));
             Assert.That(recorder.LastPersistedInstanceID, Is.EqualTo(42));
@@ -117,7 +117,7 @@ namespace Infohazard.Core.Tests.PlayMode {
             prefab.gameObject.AddComponent<Rigidbody>().useGravity = false;
 
             Spawnable instance = Spawnable.Spawn(prefab);
-            var rb = instance.GetComponent<Rigidbody>();
+            Rigidbody rb = instance.GetComponent<Rigidbody>();
             rb.SetLinearVelocity(new Vector3(5, 0, 0));
             rb.angularVelocity = new Vector3(0, 1, 0);
             Spawnable.Despawn(instance);
@@ -144,7 +144,7 @@ namespace Infohazard.Core.Tests.PlayMode {
             prefab.AddComponent<SpawnRecorder>();
 
             GameObject instance = Track(Spawnable.Spawn(prefab, persistedInstanceID: 7));
-            var recorder = instance.GetComponent<SpawnRecorder>();
+            SpawnRecorder recorder = instance.GetComponent<SpawnRecorder>();
             Assert.That(recorder.SetupCount, Is.EqualTo(1));
             Assert.That(recorder.LastPersistedInstanceID, Is.EqualTo(7));
 
@@ -174,9 +174,9 @@ namespace Infohazard.Core.Tests.PlayMode {
         [Test]
         public void SpawnFromKey_UsesRegisteredHandler() {
             Spawnable instance = Create("FromHandler").AddComponent<Spawnable>();
-            var handler = new Mock<IPoolHandler>();
+            Mock<IPoolHandler> handler = new Mock<IPoolHandler>();
             handler.Setup(h => h.Spawn()).Returns(instance);
-            var key = new object();
+            object key = new object();
 
             PoolManager.Instance.AddPoolHandler(key, handler.Object);
             Assert.That(PoolManager.Instance.HasPoolHandler(key), Is.True);
@@ -199,7 +199,7 @@ namespace Infohazard.Core.Tests.PlayMode {
 
         [Test]
         public void AddPoolHandler_DuplicateKey_LogsErrorAndKeepsFirst() {
-            var first = Mock.Of<IPoolHandler>();
+            IPoolHandler first = Mock.Of<IPoolHandler>();
             PoolManager.Instance.AddPoolHandler("key", first);
 
             LogAssert.Expect(LogType.Error, new Regex("already registered for key"));

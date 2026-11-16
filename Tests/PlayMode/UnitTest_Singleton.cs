@@ -31,7 +31,7 @@ namespace Infohazard.Core.Tests.PlayMode {
         }
 
         private TestSingleton CreateSingleton(string name) {
-            var obj = new GameObject(name);
+            GameObject obj = new GameObject(name);
             _created.Add(obj);
             return obj.AddComponent<TestSingleton>();
         }

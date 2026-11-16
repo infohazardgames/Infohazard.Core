@@ -48,8 +48,8 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void ComplexCubeRoot_EachRootCubedEqualsInput() {
-            var input = new Complex(8, 3);
-            var (r1, r2, r3) = MathUtility.ComplexCubeRoot(input);
+            Complex input = new Complex(8, 3);
+            (Complex r1, Complex r2, Complex r3) = MathUtility.ComplexCubeRoot(input);
             foreach (Complex r in new[] { r1, r2, r3 }) {
                 Assert.That(Complex.Abs(r * r * r - input), Is.LessThan(1e-9));
             }
@@ -57,19 +57,19 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void SolveQuadratic_RealRoots() {
-            var (r1, r2) = MathUtility.SolveQuadratic(1, -3, 2);
+            (Complex r1, Complex r2) = MathUtility.SolveQuadratic(1, -3, 2);
             AssertSameRoots(Roots(1, 2), Roots(r1, r2), 1e-9);
         }
 
         [Test]
         public void SolveQuadratic_ComplexRoots() {
-            var (r1, r2) = MathUtility.SolveQuadratic(1, 0, 1);
+            (Complex r1, Complex r2) = MathUtility.SolveQuadratic(1, 0, 1);
             AssertSameRoots(Roots(Complex.ImaginaryOne, -Complex.ImaginaryOne), Roots(r1, r2), 1e-9);
         }
 
         [Test]
         public void SolveQuadratic_NonUnitLeadingCoefficient() {
-            var (r1, r2) = MathUtility.SolveQuadratic(2, 0, -8);
+            (Complex r1, Complex r2) = MathUtility.SolveQuadratic(2, 0, -8);
             AssertSameRoots(Roots(2, -2), Roots(r1, r2), 1e-9);
         }
 
@@ -83,8 +83,8 @@ namespace Infohazard.Core.Tests.Editor {
 
         [TestCaseSource(nameof(CubicCases))]
         public void SolveCubic_FindsKnownRoots(Complex[] coefficients, Complex[] expectedRoots) {
-            var (r1, r2, r3) = MathUtility.SolveCubic(coefficients[0], coefficients[1], coefficients[2],
-                                                      coefficients[3]);
+            (Complex r1, Complex r2, Complex r3) = MathUtility.SolveCubic(coefficients[0], coefficients[1], coefficients[2],
+                                                                          coefficients[3]);
             AssertSameRoots(expectedRoots, Roots(r1, r2, r3), 1e-4);
             foreach (Complex r in new[] { r1, r2, r3 }) {
                 Assert.That(Complex.Abs(EvaluatePolynomial(r, coefficients)), Is.LessThan(1e-6));
@@ -93,7 +93,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void SolveCubic_TripleRoot() {
-            var (r1, r2, r3) = MathUtility.SolveCubic(1, -3, 3, -1);
+            (Complex r1, Complex r2, Complex r3) = MathUtility.SolveCubic(1, -3, 3, -1);
             AssertSameRoots(Roots(1, 1, 1), Roots(r1, r2, r3), 1e-4);
         }
 
@@ -110,7 +110,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [TestCaseSource(nameof(QuarticCases))]
         public void SolveQuartic_FindsKnownRoots(Complex[] coefficients, Complex[] expectedRoots) {
-            var (r1, r2, r3, r4) = MathUtility.SolveQuartic(coefficients[0], coefficients[1], coefficients[2],
+            (Complex r1, Complex r2, Complex r3, Complex r4) = MathUtility.SolveQuartic(coefficients[0], coefficients[1], coefficients[2],
                                                             coefficients[3], coefficients[4]);
             AssertSameRoots(expectedRoots, Roots(r1, r2, r3, r4), 1e-3);
         }
@@ -146,7 +146,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void AngleVectorVariants_ApplyPerComponent() {
-            var angles = new Vector3(-1, 725, 181);
+            Vector3 angles = new Vector3(-1, 725, 181);
             AssertApprox(new Vector3(359, 5, 181), MathUtility.NormalizeAngles(angles));
             AssertApprox(new Vector3(-1, 5, -179), MathUtility.NormalizeInnerAngles(angles));
             AssertApprox(new Vector3(-1, 5, -90),
@@ -159,8 +159,8 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void ComponentWiseOperations() {
-            var a = new Vector3(2, 3, 4);
-            var b = new Vector3(4, 6, 8);
+            Vector3 a = new Vector3(2, 3, 4);
+            Vector3 b = new Vector3(4, 6, 8);
             AssertApprox(new Vector3(8, 18, 32), MathUtility.Multiply(a, b));
             AssertApprox(new Vector3(0.5f, 0.5f, 0.5f), MathUtility.Divide(a, b));
             AssertApprox(new Vector3(0.5f, 1f / 3f, 0.25f), MathUtility.Reciprocal(a));
@@ -185,8 +185,8 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void Swizzles_ReturnExpectedComponents() {
-            var v3 = new Vector3(1, 2, 3);
-            var v2 = new Vector2(4, 5);
+            Vector3 v3 = new Vector3(1, 2, 3);
+            Vector2 v2 = new Vector2(4, 5);
 
             Assert.That(v3.WithX(9), Is.EqualTo(new Vector3(9, 2, 3)));
             Assert.That(v3.WithY(9), Is.EqualTo(new Vector3(1, 9, 3)));
@@ -219,8 +219,8 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void GetNearestPointOnLines_SkewLines() {
-            var line1 = new Ray(Vector3.zero, Vector3.right);
-            var line2 = new Ray(new Vector3(2, 1, 0), Vector3.forward);
+            Ray line1 = new Ray(Vector3.zero, Vector3.right);
+            Ray line2 = new Ray(new Vector3(2, 1, 0), Vector3.forward);
             Assert.That(MathUtility.GetNearestPointOnLines(line1, line2, out float t1, out float t2), Is.True);
             AssertApprox(2, t1);
             AssertApprox(0, t2);
@@ -228,8 +228,8 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void GetNearestPointOnLines_IntersectingLines() {
-            var line1 = new Ray(Vector3.zero, Vector3.right);
-            var line2 = new Ray(new Vector3(3, -2, 0), Vector3.up);
+            Ray line1 = new Ray(Vector3.zero, Vector3.right);
+            Ray line2 = new Ray(new Vector3(3, -2, 0), Vector3.up);
             Assert.That(MathUtility.GetNearestPointOnLines(line1, line2, out float t1, out float t2), Is.True);
             AssertApprox(3, t1);
             AssertApprox(2, t2);
@@ -237,14 +237,14 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void GetNearestPointOnLines_ParallelLines_ReturnsFalse() {
-            var line1 = new Ray(Vector3.zero, Vector3.right);
-            var line2 = new Ray(Vector3.up, Vector3.right);
+            Ray line1 = new Ray(Vector3.zero, Vector3.right);
+            Ray line2 = new Ray(Vector3.up, Vector3.right);
             Assert.That(MathUtility.GetNearestPointOnLines(line1, line2, out _, out _), Is.False);
         }
 
         [Test]
         public void GetNearestPointOnLine_ReturnsProjectedDistance() {
-            var line = new Ray(Vector3.zero, Vector3.right);
+            Ray line = new Ray(Vector3.zero, Vector3.right);
             AssertApprox(3, MathUtility.GetNearestPointOnLine(line, new Vector3(3, 5, 0)));
             AssertApprox(-2, MathUtility.GetNearestPointOnLine(line, new Vector3(-2, 1, 1)));
         }
@@ -373,8 +373,8 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void GetCorners_ReturnsAllEightCorners() {
-            var bounds = new Bounds(new Vector3(1, 2, 3), new Vector3(2, 4, 6));
-            var corners = new Vector3[8];
+            Bounds bounds = new Bounds(new Vector3(1, 2, 3), new Vector3(2, 4, 6));
+            Vector3[] corners = new Vector3[8];
             bounds.GetCorners(corners);
 
             Assert.That(corners.Distinct().Count(), Is.EqualTo(8));
@@ -387,7 +387,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void BoundsToScreenRect_IdentityProjection_ReturnsXYExtents() {
-            var bounds = new Bounds(Vector3.zero, Vector3.one * 2);
+            Bounds bounds = new Bounds(Vector3.zero, Vector3.one * 2);
             bool result = MathUtility.BoundsToScreenRect(null, bounds, p => p, out Rect rect);
             Assert.That(result, Is.True);
             AssertApprox(new Vector2(-1, -1), rect.min);
@@ -396,7 +396,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void BoundsToScreenRect_AllPointsBehindCamera_ReturnsFalse() {
-            var bounds = new Bounds(Vector3.zero, Vector3.one * 2);
+            Bounds bounds = new Bounds(Vector3.zero, Vector3.one * 2);
             bool result = MathUtility.BoundsToScreenRect(null, bounds, p => new Vector3(p.x, p.y, -1),
                                                          out Rect rect);
             Assert.That(result, Is.False);
@@ -409,7 +409,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void SplitHorizontal_TwoWay_FillsRectWithGap() {
-            var rect = new Rect(10, 5, 100, 20);
+            Rect rect = new Rect(10, 5, 100, 20);
             MathUtility.SplitHorizontal(rect, 10, out Rect out1, out Rect out2);
 
             AssertApprox(10, out1.xMin);
@@ -422,7 +422,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void SplitHorizontal_TwoWay_CustomDivision() {
-            var rect = new Rect(0, 0, 100, 20);
+            Rect rect = new Rect(0, 0, 100, 20);
             MathUtility.SplitHorizontal(rect, 0, out Rect out1, out Rect out2, 0.25f);
             AssertApprox(25, out1.width);
             AssertApprox(75, out2.width);
@@ -431,7 +431,7 @@ namespace Infohazard.Core.Tests.Editor {
         [TestCase(1f / 3f, 2f / 3f)]
         [TestCase(0.25f, 0.5f)]
         public void SplitHorizontal_ThreeWay_FillsRectWithGaps(float div1, float div2) {
-            var rect = new Rect(10, 5, 120, 20);
+            Rect rect = new Rect(10, 5, 120, 20);
             const float gap = 6;
             MathUtility.SplitHorizontal(rect, gap, out Rect out1, out Rect out2, out Rect out3, div1, div2);
 

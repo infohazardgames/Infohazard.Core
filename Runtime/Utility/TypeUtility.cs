@@ -87,8 +87,8 @@ namespace Infohazard.Core {
         public static Type GetType(string fullName) {
             if (string.IsNullOrEmpty(fullName)) return null;
 
-            foreach (var item in AllAssemblies) {
-                var type = item.GetType(fullName);
+            foreach (Assembly item in AllAssemblies) {
+                Type type = item.GetType(fullName);
                 if (type != null) {
                     return type;
                 }

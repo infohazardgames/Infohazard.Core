@@ -7,6 +7,7 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using Object = UnityEngine.Object;
+using Random = System.Random;
 
 namespace Infohazard.Core.Tests.Editor {
     public class UnitTest_StringUtility {
@@ -132,7 +133,7 @@ namespace Infohazard.Core.Tests.Editor {
     public class UnitTest_SerializableRange {
         [Test]
         public void End_GetAndSet_KeepStart() {
-            var range = new SerializableRange(3, 4);
+            SerializableRange range = new SerializableRange(3, 4);
             Assert.That(range.End, Is.EqualTo(7));
 
             range.End = 10;
@@ -149,7 +150,7 @@ namespace Infohazard.Core.Tests.Editor {
         [TestCase(-50L, -10L)]
         [TestCase(long.MinValue / 2, long.MaxValue / 2)]
         public void NextLong_StaysInRange(long min, long max) {
-            var random = new System.Random(1234);
+            Random random = new System.Random(1234);
             for (int i = 0; i < 10000; i++) {
                 long value = random.NextLong(min, max);
                 Assert.That(value, Is.GreaterThanOrEqualTo(min).And.LessThan(max));
@@ -158,8 +159,8 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void NextLong_CoversSmallRange() {
-            var random = new System.Random(42);
-            var seen = new HashSet<long>();
+            Random random = new System.Random(42);
+            HashSet<long> seen = new HashSet<long>();
             for (int i = 0; i < 1000; i++) seen.Add(random.NextLong(0, 5));
             Assert.That(seen, Is.EquivalentTo(new long[] { 0, 1, 2, 3, 4 }));
         }
@@ -192,8 +193,8 @@ namespace Infohazard.Core.Tests.Editor {
         }
 
         private ComponentID CreateID(string childName) {
-            var root = new GameObject("Root");
-            var child = new GameObject(childName);
+            GameObject root = new GameObject("Root");
+            GameObject child = new GameObject(childName);
             _created.Add(root);
             child.transform.SetParent(root.transform);
             return new ComponentID(root.transform, child.transform);

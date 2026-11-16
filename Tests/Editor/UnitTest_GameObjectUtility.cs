@@ -256,7 +256,7 @@ namespace Infohazard.Core.Tests.Editor {
             GameObjectUtility.GetCapsuleInfo(0.5f, 3, Vector3.zero, direction, Matrix4x4.identity,
                                              out Vector3 point1, out Vector3 point2, out float radius,
                                              out float height);
-            var axis = new Vector3(x, y, z);
+            Vector3 axis = new Vector3(x, y, z);
             AssertApprox(axis, point1);
             AssertApprox(-axis, point2);
             AssertApprox(0.5f, radius);

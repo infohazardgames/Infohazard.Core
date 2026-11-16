@@ -30,11 +30,11 @@ namespace Infohazard.Core.Editor {
             }
 
             EditorGUI.BeginChangeCheck();
-            var newScene = (SceneAsset)EditorGUI.ObjectField(position, label, scene, typeof(SceneAsset), false);
+            SceneAsset newScene = (SceneAsset)EditorGUI.ObjectField(position, label, scene, typeof(SceneAsset), false);
 
             if (EditorGUI.EndChangeCheck())
             {
-                var newPath = AssetDatabase.GetAssetPath(newScene);
+                string newPath = AssetDatabase.GetAssetPath(newScene);
                 nameProp.stringValue = newPath;
             }
 

@@ -81,7 +81,7 @@ namespace Infohazard.Core {
                 root = -root;
             }
 
-            var (C1, C2, C3) = ComplexCubeRoot((delta1 - root) / 2.0);
+            (Complex C1, Complex C2, Complex C3) = ComplexCubeRoot((delta1 - root) / 2.0);
 
             // When delta0 and delta1 are both zero, C is zero and the cubic has a triple root.
             if (Complex.Abs(C1) < epsilon) {
@@ -114,7 +114,7 @@ namespace Infohazard.Core {
             Complex C = (e / a) - ((b * d) / (4 * a * a)) + ((b * b * c) / (16 * a * a * a)) -
                         ((3 * b * b * b * b) / (256 * a * a * a * a));
 
-            var (s1, s2, s3) = SolveCubic(8.0, -4.0 * A, -8.0 * C, (4.0 * A * C) - (B * B));
+            (Complex s1, Complex s2, Complex s3) = SolveCubic(8.0, -4.0 * A, -8.0 * C, (4.0 * A * C) - (B * B));
 
             // Any root of the resolvent cubic works, except one where 2s - A is zero, which would divide by zero
             // below (this happens when B is zero). Use the root that keeps 2s - A farthest from zero.

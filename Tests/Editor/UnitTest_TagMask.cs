@@ -85,9 +85,9 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void Equality_ComparesValue() {
-            var a = new TagMask(TagMask.PlayerMask);
-            var b = new TagMask(TagMask.PlayerMask);
-            var c = new TagMask(TagMask.FinishMask);
+            TagMask a = new TagMask(TagMask.PlayerMask);
+            TagMask b = new TagMask(TagMask.PlayerMask);
+            TagMask c = new TagMask(TagMask.FinishMask);
 
             Assert.That(a.Equals(b), Is.True);
             Assert.That(a.Equals((object) b), Is.True);
@@ -99,7 +99,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void ToStringArray_ReturnsSetTagsInOrder() {
-            var mask = new TagMask(TagMask.PlayerMask | TagMask.UntaggedMask);
+            TagMask mask = new TagMask(TagMask.PlayerMask | TagMask.UntaggedMask);
             Assert.That(mask.ToStringArray(), Is.EqualTo(new[] { Tag.Untagged, Tag.Player }));
             Assert.That(new TagMask(0).ToStringArray(), Is.Empty);
         }
@@ -138,7 +138,7 @@ namespace Infohazard.Core.Tests.Editor {
         public void CompareTagMask_TagNotInTagList_ReturnsFalse() {
             // Unity's "Untagged" tag isn't in this override list, so it has no bit in any mask.
             Tag.GameOverrideTags = new[] { "Alpha", "Beta" };
-            var obj = new GameObject("Obj");
+            GameObject obj = new GameObject("Obj");
             try {
                 Assert.That(obj.CompareTagMask(~0L), Is.False);
             } finally {

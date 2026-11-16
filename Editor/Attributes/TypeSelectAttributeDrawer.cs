@@ -64,7 +64,7 @@ namespace Infohazard.Core.Editor {
             EditorGUI.BeginProperty(position, label, property);
             if (attr.Search) {
                 EditorGUI.LabelField(new Rect(position.x, position.y, position.width / 3, position.height), label);
-                var newSearch =
+                string newSearch =
                     _searchField.OnGUI(
                         new Rect(position.x + position.width / 3, position.y, position.width / 3 - 5,
                                  position.height), _search);

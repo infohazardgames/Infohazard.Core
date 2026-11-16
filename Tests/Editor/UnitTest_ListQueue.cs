@@ -15,7 +15,7 @@ namespace Infohazard.Core.Tests.Editor {
         /// so that the given items wrap around the end of the internal array when offset is large enough.
         /// </summary>
         private static ListQueue<int> CreateQueue(int offset, params int[] items) {
-            var queue = new ListQueue<int>(Capacity);
+            ListQueue<int> queue = new ListQueue<int>(Capacity);
             for (int i = 0; i < offset; i++) queue.Enqueue(-1);
             for (int i = 0; i < offset; i++) queue.Dequeue();
             foreach (int item in items) queue.Enqueue(item);
@@ -33,7 +33,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void Constructor_Default_HasCapacity32AndIsEmpty() {
-            var queue = new ListQueue<int>();
+            ListQueue<int> queue = new ListQueue<int>();
             Assert.That(queue.Capacity, Is.EqualTo(32));
             Assert.That(queue.Count, Is.Zero);
             Assert.That(queue.IsReadOnly, Is.False);
@@ -41,14 +41,14 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void Constructor_Enumerable_CopiesItemsInOrder() {
-            var queue = new ListQueue<int>(new[] { 1, 2, 3 });
+            ListQueue<int> queue = new ListQueue<int>(new[] { 1, 2, 3 });
             AssertContents(queue, 1, 2, 3);
             Assert.That(queue.Capacity, Is.EqualTo(3));
         }
 
         [Test]
         public void Enqueue_ZeroCapacity_Grows() {
-            var queue = new ListQueue<int>(0);
+            ListQueue<int> queue = new ListQueue<int>(0);
             queue.Enqueue(1);
             queue.Enqueue(2);
             AssertContents(queue, 1, 2);
@@ -56,7 +56,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void Enqueue_EmptyEnumerableConstructor_Grows() {
-            var queue = new ListQueue<int>(Array.Empty<int>());
+            ListQueue<int> queue = new ListQueue<int>(Array.Empty<int>());
             queue.Enqueue(1);
             AssertContents(queue, 1);
         }
@@ -88,7 +88,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void TryPeekAndTryDequeue_Empty_ReturnFalseAndDefault() {
-            var queue = new ListQueue<string>();
+            ListQueue<string> queue = new ListQueue<string>();
             Assert.That(queue.TryPeek(out string peeked), Is.False);
             Assert.That(peeked, Is.Null);
             Assert.That(queue.TryDequeue(out string dequeued), Is.False);
@@ -97,14 +97,14 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void PeekAndDequeue_Empty_Throw() {
-            var queue = new ListQueue<int>();
+            ListQueue<int> queue = new ListQueue<int>();
             Assert.Throws<InvalidOperationException>(() => queue.Peek());
             Assert.Throws<InvalidOperationException>(() => queue.Dequeue());
         }
 
         [Test]
         public void Add_IsEnqueue() {
-            var queue = new ListQueue<int> { 1, 2 };
+            ListQueue<int> queue = new ListQueue<int> { 1, 2 };
             AssertContents(queue, 1, 2);
         }
 
@@ -219,7 +219,7 @@ namespace Infohazard.Core.Tests.Editor {
 
         [Test]
         public void IndexOf_Null_FindsNullItem() {
-            var queue = new ListQueue<string>(new[] { "a", null, "b" });
+            ListQueue<string> queue = new ListQueue<string>(new[] { "a", null, "b" });
             Assert.That(queue.IndexOf(null), Is.EqualTo(1));
         }
 
@@ -257,17 +257,17 @@ namespace Infohazard.Core.Tests.Editor {
 
         // Removed items must not stay referenced by the internal array, or they can't be garbage collected.
         private static void AssertUnusedSlotsCleared(ListQueue<string> queue) {
-            var array = (string[]) typeof(ListQueue<string>)
-                                   .GetField("_array", System.Reflection.BindingFlags.Instance |
-                                                       System.Reflection.BindingFlags.NonPublic)
-                                   .GetValue(queue);
+            string[] array = (string[]) typeof(ListQueue<string>)
+                                        .GetField("_array", System.Reflection.BindingFlags.Instance |
+                                                            System.Reflection.BindingFlags.NonPublic)
+                                        .GetValue(queue);
             int live = array.Count(s => s != null);
             Assert.That(live, Is.EqualTo(queue.Count),
                         $"Expected only {queue.Count} live slots, but found: [{string.Join(", ", array)}]");
         }
 
         private static ListQueue<string> CreateStringQueue(int offset, int count) {
-            var queue = new ListQueue<string>(Capacity);
+            ListQueue<string> queue = new ListQueue<string>(Capacity);
             for (int i = 0; i < offset; i++) queue.Enqueue("pad");
             for (int i = 0; i < offset; i++) queue.Dequeue();
             for (int i = 0; i < count; i++) queue.Enqueue($"item{i}");
@@ -335,7 +335,7 @@ namespace Infohazard.Core.Tests.Editor {
         [Test]
         public void StructEnumerator_YieldsLogicalOrder([Values(0, 3, 7)] int offset) {
             ListQueue<int> queue = CreateQueue(offset, 1, 2, 3, 4);
-            var result = new List<int>();
+            List<int> result = new List<int>();
             foreach (int item in queue) result.Add(item);
             Assert.That(result, Is.EqualTo(new[] { 1, 2, 3, 4 }));
         }

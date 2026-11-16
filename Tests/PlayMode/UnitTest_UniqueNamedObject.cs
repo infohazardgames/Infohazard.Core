@@ -30,7 +30,7 @@ namespace Infohazard.Core.Tests.PlayMode {
         private UniqueNamedObject CreateNamed(string objectName, bool removeOnDisable = true,
                                               UniqueNameListEntry entry = null) {
             GameObject obj = Create(objectName, active: false);
-            var named = obj.AddComponent<UniqueNamedObject>();
+            UniqueNamedObject named = obj.AddComponent<UniqueNamedObject>();
             SetField(named, "_uniqueName", entry ? entry : _entry);
             SetField(named, "_removeOnDisable", removeOnDisable);
             obj.SetActive(true);
@@ -116,7 +116,7 @@ namespace Infohazard.Core.Tests.PlayMode {
         [Test]
         public void NoEntryAssigned_DoesNotRegister() {
             GameObject obj = Create("NoName", active: false);
-            var named = obj.AddComponent<UniqueNamedObject>();
+            UniqueNamedObject named = obj.AddComponent<UniqueNamedObject>();
             obj.SetActive(true);
 
             Assert.That(named.UniqueName, Is.Null);

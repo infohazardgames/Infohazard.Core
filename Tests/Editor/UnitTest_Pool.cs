@@ -85,7 +85,7 @@ namespace Infohazard.Core.Tests.Editor {
         [Test]
         public void Release_MaxCountZero_IsUnlimited() {
             Pool<Item> pool = CreatePool();
-            var items = new List<Item>();
+            List<Item> items = new List<Item>();
             for (int i = 0; i < 100; i++) items.Add(pool.Get());
             foreach (Item item in items) pool.Release(item);
             for (int i = 0; i < 100; i++) pool.Get();
