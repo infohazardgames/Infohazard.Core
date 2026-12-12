@@ -235,6 +235,10 @@ Similar to Singleton, but for ScriptableObjects. You specify a path in your subc
 A script that makes it easy to add events to a trigger collider. Provides both UnityEvents (assignable in the inspector) and normal C# events for when an object enters or leaves the trigger, and when all objects have left the trigger.
 #### SimpleStateMachine
 A basic code-only state machine implementation. Handles states and transitions with callbacks and transition conditions, as well as manual direct transitions. Each state has a key which can be any type you desire (typically an enum you create).
+#### Entering Play Mode Without Reloading
+All Infohazard packages support the Editor’s “Enter Play Mode Options”, so you can turn off both “Reload Domain” and “Reload Scene” for faster iteration.
+- **Reload Domain:** static state is cleared automatically when play mode starts. If you write your own scripts with mutable statics, do the same with a method marked `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]`.
+- **Reload Scene:** Unity doesn’t recreate the objects in the open scenes, so components that already ran in edit mode (`[ExecuteAlways]` or `[ExecuteInEditMode]`) don’t get Awake, OnEnable or Start again. That matters if they only set themselves up when `Application.isPlaying` is true. Implement `IPlayModeStartup` on such a component and Infohazard.Core will call its `PlayModeAwake`, `PlayModeEnable` and `PlayModeStart` when play mode starts, after Awake and OnEnable have run for everything else and before any Start. All three have empty default implementations, so you only need the ones you use. Keep your real setup in Awake, OnEnable and Start and have these methods call them (`void IPlayModeStartup.PlayModeAwake() => Awake();`), because Unity runs only those in builds and for objects spawned while playing. This only happens in the Editor, and only when scene reload is disabled.
 
 ## Integrations
 Infohazard.Core directly supports integration with the following assets and packages:
