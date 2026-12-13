@@ -32,7 +32,6 @@ namespace Infohazard.Core {
         /// This exists for unit tests and editor tooling (such as entering play mode without a domain reload).
         /// It typically should not be called from game code.
         /// </remarks>
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void ResetStaticState() {
             _instance = null;
         }
