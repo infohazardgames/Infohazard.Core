@@ -1,13 +1,14 @@
 // This file is part of the Infohazard.Core package.
 // Copyright (c) 2026-present Val Miller (Infohazard Games).
 
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Infohazard.Core {
     public class SingletonBase : MonoBehaviour {
         public virtual void Initialize() { }
     }
-    
+
     /// <summary>
     /// Base class that makes it easier to write scripts that always have exactly one instance.
     /// </summary>
@@ -20,6 +21,7 @@ namespace Infohazard.Core {
     /// After that it will just return a cached instance.
     /// </remarks>
     /// <typeparam name="T">Pass the name of the inheriting class here to set the type of <see cref="Instance"/>.</typeparam>
+    [NoAutoStaticsCleanup]
     public class Singleton<T> : SingletonBase where T : SingletonBase {
         private static T _instance;
 
@@ -30,6 +32,7 @@ namespace Infohazard.Core {
         /// This exists for unit tests and editor tooling (such as entering play mode without a domain reload).
         /// It typically should not be called from game code.
         /// </remarks>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void ResetStaticState() {
             _instance = null;
         }
@@ -40,7 +43,7 @@ namespace Infohazard.Core {
         /// <remarks>
         /// If it hasn't been found yet (or the old instance was destroyed),
         /// will do a search using <c>Object.Find{T}</c>.
-        /// Otherwise it returns the cached instance.
+        /// Otherwise, it returns the cached instance.
         /// However, it will not create a new instance for you.
         /// </remarks>
         public static T Instance {
@@ -75,7 +78,7 @@ namespace Infohazard.Core {
         private static bool TryFindInstance() {
             if (_instance != null) return true;
 
-            T newInstance = FindObjectOfType<T>();
+            T newInstance = FindAnyObjectByType<T>();
             if (newInstance == null) return false;
 
             _instance = newInstance;
