@@ -35,6 +35,9 @@ namespace Infohazard.Core {
         [Tooltip("What value for time that the timer uses (scaled, unscaled, or realtime).")]
         private TimeMode _mode;
 
+        private bool _reportedEndedOneTime;
+        private float _intervalStartTime;
+
         /// <summary>
         /// Initial interval to set the timer for in seconds.
         /// </summary>
@@ -55,7 +58,10 @@ namespace Infohazard.Core {
         /// </remarks>
         public float Interval {
             get => _interval;
-            set => _interval = value;
+            set {
+                _interval = value;
+                if (!IsIntervalEnded) _reportedEndedOneTime = false;
+            }
         }
 
         /// <summary>
@@ -83,7 +89,13 @@ namespace Infohazard.Core {
         /// <summary>
         /// The start time for the current interval.
         /// </summary>
-        public float IntervalStartTime { get; set; }
+        public float IntervalStartTime {
+            get => _intervalStartTime;
+            set {
+                _intervalStartTime = value;
+                if (!IsIntervalEnded) _reportedEndedOneTime = false;
+            }
+        }
 
         /// <summary>
         /// The time at which the current interval will end (or has ended).
@@ -110,7 +122,10 @@ namespace Infohazard.Core {
         /// </summary>
         public float TimeUntilIntervalEnd {
             get => Mathf.Max(IntervalEndTime - CurrentTime, 0);
-            set => IntervalStartTime = CurrentTime + value - _interval;
+            set {
+                IntervalStartTime = CurrentTime + value - _interval;
+                if (!IsIntervalEnded) _reportedEndedOneTime = false;
+            }
         }
 
         /// <summary>
@@ -124,7 +139,10 @@ namespace Infohazard.Core {
         /// </summary>
         public float TimeSinceIntervalStart {
             get => Mathf.Max(CurrentTime - IntervalStartTime, 0);
-            set => IntervalStartTime = CurrentTime - value;
+            set {
+                IntervalStartTime = CurrentTime - value;
+                if (!IsIntervalEnded) _reportedEndedOneTime = false;
+            }
         }
 
         /// <summary>
@@ -281,10 +299,11 @@ namespace Infohazard.Core {
 
             IsInitialized = false;
             HasIntervalStarted = false;
-            IntervalStartTime = 0;
+            _intervalStartTime = 0;
             PausedTime = 0;
             _isPaused = false;
             _pauseStartTime = 0;
+            _reportedEndedOneTime = true;
             if (initialize) Initialize();
         }
 
@@ -293,26 +312,29 @@ namespace Infohazard.Core {
         /// </summary>
         /// <remarks>
         /// You must call this when your script initializes if the timer was assigned in the inspector.
+        /// Requires mutate access to the timer; calling this on a non-ref property will not work.
         /// </remarks>
         public void Initialize() {
             IsInitialized = true;
             IntervalStartTime = CurrentTime - (_interval - _initialInterval);
             HasIntervalStarted = _initialInterval > 0;
+            _reportedEndedOneTime = !HasIntervalStarted;
         }
 
         /// <summary>
         /// If the current interval has ended, reset the interval and return true, else return false without reset.
         /// </summary>
         /// <remarks>
+        /// Requires mutate access to the timer; calling this on a non-ref property will not work.
         /// This is useful to create ability cooldowns or weapon fire rates. See the following example:
+        /// </remarks>
         /// <example>
         /// <code>
-        /// if (AbilityButtonPressed() && AbilityTimer.TryConsume()) {
+        /// if (AbilityButtonPressed() &amp;&amp; AbilityTimer.TryConsume()) {
         ///     UseAbility();
         /// }
         /// </code>
         /// </example>
-        /// </remarks>
         /// <returns>Whether the interval was ended and has been reset.</returns>
         public bool TryConsume() {
             if (!IsIntervalEnded) return false;
@@ -321,18 +343,52 @@ namespace Infohazard.Core {
         }
 
         /// <summary>
-        /// Restart the interval, so that the timer starts counting down from its repeat interval.
+        /// Restart the interval so that the timer starts counting down from its repeat interval.
         /// </summary>
+        /// <remarks>
+        /// Requires mutate access to the timer; calling this on a non-ref property will not work.
+        /// </remarks>
         public void StartInterval() {
             IntervalStartTime = CurrentTime;
             HasIntervalStarted = true;
+            _reportedEndedOneTime = false;
+        }
+
+        /// <summary>
+        /// Restart the interval so that the timer starts counting down from the specified interval.
+        /// This value is saved as the <see cref="Interval"/>.
+        /// </summary>
+        /// <param name="interval">The new interval to use.</param>
+        public void StartInterval(float interval) {
+            Interval = interval;
+            StartInterval();
         }
 
         /// <summary>
         /// End the interval, so the timer is in the expired state.
         /// </summary>
+        /// <remarks>
+        /// Requires mutate access to the timer; calling this on a non-ref property will not work.
+        /// </remarks>
         public void EndInterval() {
             IntervalStartTime = CurrentTime - _interval;
+        }
+
+        /// <summary>
+        /// Check whether the timer is in the expired state, meaning the current interval has elapsed.
+        /// Only returns true once each time the interval ends; after returning true,
+        /// the timer must be set again before it can return true again.
+        /// </summary>
+        /// <remarks>
+        /// Similar usage to <see cref="DidIntervalEndThisFrame"/>, but works for any time mode.
+        /// Requires mutate access to the timer; calling this on a non-ref property will not work correctly.
+        /// </remarks>
+        /// <returns>Whether the timer is in the expired state, once per set.</returns>
+        public bool IsIntervalEndedLatch() {
+            if (!HasIntervalStarted || !IsIntervalEnded || _reportedEndedOneTime) return false;
+
+            _reportedEndedOneTime = true;
+            return true;
         }
 
         /// <summary>

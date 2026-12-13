@@ -1,4 +1,4 @@
-// This file is part of the Infohazard.Core package.
+﻿// This file is part of the Infohazard.Core package.
 // Copyright (c) 2026-present Val Miller (Infohazard Games).
 
 using System;
@@ -92,11 +92,231 @@ namespace Infohazard.Core.Tests.Editor {
         }
 
         [Test]
+        public void StartIntervalWithValue_SetsIntervalAndRestarts() {
+            PassiveTimer timer = new PassiveTimer(5, _time);
+            _time.Advance(5);
+            Assert.That(timer.IsIntervalEnded, Is.True);
+
+            timer.StartInterval(2);
+
+            Assert.That(timer.Interval, Is.EqualTo(2));
+            Assert.That(timer.HasIntervalStarted, Is.True);
+            Assert.That(timer.IsIntervalEnded, Is.False);
+            AssertApprox(2, timer.TimeUntilIntervalEnd);
+
+            _time.Advance(2);
+            Assert.That(timer.IsIntervalEnded, Is.True);
+        }
+
+        [Test]
+        public void StartIntervalWithValue_StartsNeverStartedTimer() {
+            PassiveTimer timer = new PassiveTimer(0, 5, _time);
+            Assert.That(timer.HasIntervalStarted, Is.False);
+
+            timer.StartInterval(3);
+
+            Assert.That(timer.HasIntervalStarted, Is.True);
+            AssertApprox(3, timer.TimeUntilIntervalEnd);
+        }
+
+        [Test]
+        public void StartIntervalWithValue_RearmsLatch() {
+            PassiveTimer timer = new PassiveTimer(5, _time);
+            _time.Advance(5);
+            Assert.That(timer.IsIntervalEndedLatch(), Is.True);
+
+            timer.StartInterval(1);
+            Assert.That(timer.IsIntervalEndedLatch(), Is.False);
+            _time.Advance(1);
+            Assert.That(timer.IsIntervalEndedLatch(), Is.True);
+        }
+
+        [Test]
         public void EndInterval_EndsImmediately() {
             PassiveTimer timer = new PassiveTimer(5, _time);
             timer.EndInterval();
             Assert.That(timer.IsIntervalEnded, Is.True);
             AssertApprox(0, timer.TimeUntilIntervalEnd);
+        }
+
+        #endregion
+
+        #region One-Off
+
+        [Test]
+        public void IsIntervalEndedOneOff_FalseBeforeEnd() {
+            PassiveTimer timer = new PassiveTimer(5, _time);
+            _time.Advance(4);
+            Assert.That(timer.IsIntervalEndedLatch(), Is.False);
+        }
+
+        [Test]
+        public void IsIntervalEndedOneOff_TrueOnlyOnceAfterEnd() {
+            PassiveTimer timer = new PassiveTimer(5, _time);
+            _time.Advance(5);
+
+            Assert.That(timer.IsIntervalEndedLatch(), Is.True);
+            Assert.That(timer.IsIntervalEndedLatch(), Is.False);
+
+            _time.Advance(5);
+            Assert.That(timer.IsIntervalEndedLatch(), Is.False);
+            Assert.That(timer.IsIntervalEnded, Is.True, "IsIntervalEnded is unaffected.");
+        }
+
+        [Test]
+        public void IsIntervalEndedOneOff_StaysTrueAcrossFramesUntilChecked() {
+            PassiveTimer timer = new PassiveTimer(5, _time);
+            _time.Advance(20);
+            Assert.That(timer.IsIntervalEndedLatch(), Is.True, "Works even if checked long after ending.");
+        }
+
+        [Test]
+        public void IsIntervalEndedOneOff_StartIntervalRearms() {
+            PassiveTimer timer = new PassiveTimer(5, _time);
+            _time.Advance(5);
+            Assert.That(timer.IsIntervalEndedLatch(), Is.True);
+
+            timer.StartInterval();
+            Assert.That(timer.IsIntervalEndedLatch(), Is.False);
+
+            _time.Advance(5);
+            Assert.That(timer.IsIntervalEndedLatch(), Is.True);
+            Assert.That(timer.IsIntervalEndedLatch(), Is.False);
+        }
+
+        [Test]
+        public void IsIntervalEndedOneOff_TryConsumeRearms() {
+            PassiveTimer timer = new PassiveTimer(5, _time);
+            _time.Advance(5);
+            Assert.That(timer.IsIntervalEndedLatch(), Is.True);
+
+            Assert.That(timer.TryConsume(), Is.True);
+            _time.Advance(5);
+            Assert.That(timer.IsIntervalEndedLatch(), Is.True);
+        }
+
+        [Test]
+        public void IsIntervalEndedOneOff_EndIntervalFiresOnce() {
+            PassiveTimer timer = new PassiveTimer(5, _time);
+            timer.EndInterval();
+            Assert.That(timer.IsIntervalEndedLatch(), Is.True);
+            Assert.That(timer.IsIntervalEndedLatch(), Is.False);
+        }
+
+        [Test]
+        public void IsIntervalEndedOneOff_SettersThatReopenIntervalRearm() {
+            PassiveTimer timer = new PassiveTimer(5, _time);
+            _time.Advance(5);
+            Assert.That(timer.IsIntervalEndedLatch(), Is.True);
+            timer.Interval = 10;
+            _time.Advance(5);
+            Assert.That(timer.IsIntervalEndedLatch(), Is.True, "Interval");
+
+            timer.TimeUntilIntervalEnd = 2;
+            _time.Advance(2);
+            Assert.That(timer.IsIntervalEndedLatch(), Is.True, "TimeUntilIntervalEnd");
+
+            timer.TimeSinceIntervalStart = 0;
+            _time.Advance(10);
+            Assert.That(timer.IsIntervalEndedLatch(), Is.True, "TimeSinceIntervalStart");
+
+            timer.IntervalStartTime = _time.Time;
+            _time.Advance(10);
+            Assert.That(timer.IsIntervalEndedLatch(), Is.True, "IntervalStartTime");
+        }
+
+        [Test]
+        public void IsIntervalEndedOneOff_SettersThatKeepIntervalEndedDoNotRearm() {
+            PassiveTimer timer = new PassiveTimer(5, _time);
+            _time.Advance(5);
+            Assert.That(timer.IsIntervalEndedLatch(), Is.True);
+
+            timer.Interval = 1;
+            timer.TimeSinceIntervalStart = 50;
+            Assert.That(timer.IsIntervalEndedLatch(), Is.False);
+        }
+
+        [Test]
+        public void IsIntervalEndedOneOff_InitializeRearms() {
+            PassiveTimer timer = new PassiveTimer(5, _time);
+            _time.Advance(5);
+            Assert.That(timer.IsIntervalEndedLatch(), Is.True);
+
+            timer.Initialize();
+            Assert.That(timer.IsIntervalEndedLatch(), Is.False);
+            _time.Advance(5);
+            Assert.That(timer.IsIntervalEndedLatch(), Is.True);
+        }
+
+        [Test]
+        public void IsIntervalEndedOneOff_CopyHasIndependentLatch() {
+            PassiveTimer timer = new PassiveTimer(5, _time);
+            _time.Advance(5);
+            PassiveTimer copy = timer;
+
+            Assert.That(timer.IsIntervalEndedLatch(), Is.True);
+            Assert.That(copy.IsIntervalEndedLatch(), Is.True);
+            Assert.That(copy.IsIntervalEndedLatch(), Is.False);
+        }
+
+        [Test]
+        public void IsIntervalEndedOneOff_PausedTimerDoesNotFire() {
+            PassiveTimer timer = new PassiveTimer(5, _time);
+            _time.Advance(2);
+            timer.IsPaused = true;
+            _time.Advance(10);
+            Assert.That(timer.IsIntervalEndedLatch(), Is.False);
+
+            timer.IsPaused = false;
+            _time.Advance(3);
+            Assert.That(timer.IsIntervalEndedLatch(), Is.True);
+        }
+
+        [Test]
+        public void IsIntervalEndedLatch_NeverStartedTimer_DoesNotFire() {
+            PassiveTimer timer = new PassiveTimer(0, 5, _time);
+            Assert.That(timer.IsIntervalEnded, Is.True);
+            Assert.That(timer.IsIntervalEndedLatch(), Is.False);
+
+            _time.Advance(10);
+            Assert.That(timer.IsIntervalEndedLatch(), Is.False);
+        }
+
+        [Test]
+        public void IsIntervalEndedLatch_NeverStartedTimer_FiresAfterStartInterval() {
+            PassiveTimer timer = new PassiveTimer(0, 5, _time);
+
+            timer.StartInterval();
+            Assert.That(timer.IsIntervalEndedLatch(), Is.False);
+
+            _time.Advance(5);
+            Assert.That(timer.IsIntervalEndedLatch(), Is.True);
+            Assert.That(timer.IsIntervalEndedLatch(), Is.False);
+        }
+
+        [Test]
+        public void IsIntervalEndedLatch_InitializeWithZeroInitialInterval_DoesNotFire() {
+            PassiveTimer timer = new PassiveTimer(5, _time);
+            timer.InitialInterval = 0;
+            timer.Initialize();
+
+            _time.Advance(10);
+            Assert.That(timer.IsIntervalEndedLatch(), Is.False);
+        }
+
+        [Test]
+        public void IsIntervalEndedLatch_ZeroIntervalStartedTimer_FiresOnce() {
+            PassiveTimer timer = new PassiveTimer(0, 0, _time);
+            timer.StartInterval();
+
+            Assert.That(timer.IsIntervalEndedLatch(), Is.True);
+            Assert.That(timer.IsIntervalEndedLatch(), Is.False);
+        }
+
+        [Test]
+        public void IsIntervalEndedLatch_DefaultTimer_DoesNotFire() {
+            PassiveTimer timer = default;
+            Assert.That(timer.IsIntervalEndedLatch(), Is.False);
         }
 
         #endregion
